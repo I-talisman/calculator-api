@@ -21,3 +21,10 @@ dotnet test
 docker build --build-arg VERSION=1.0.0 -t calculator-api:1.0.0 .
 docker run --rm -p 8080:8080 calculator-api:1.0.0
 ```
+
+## CI/CD
+
+Після зміни коду в гілці `main` GitHub Actions проганяє тести, збирає образ з наступним номером
+версії `1.0.N`, публікує його в GitHub Container Registry і записує версію в чарт репозиторію
+[calculator-charts](https://github.com/I-talisman/calculator-charts). Argo CD стежить за цим
+чартом і сам оновлює застосунок у кластері.

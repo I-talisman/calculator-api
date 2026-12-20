@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'Dockerfile', '.github/workflows/ci.yml']
+
+permissions:
+  contents: read
+  packages: write   # дозволяє GITHUB_TOKEN записувати в GitHub Container Registry
+
+env:
+  IMAGE: ghcr.io/i-talisman/calculator-api
+  VERSION: 1.0.${{ github.run_number }}   # кожен запуск отримує наступний номер версії
+
+jobs:
+  image:
+    name: Тести, збірка і публікація образу
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Модульні тести
+        run: dotnet test -c Release
+      - name: Зібрати образ
+        run: docker build --build-arg VERSION="$VERSION" -t "$IMAGE:$VERSION" .
+      - name: Увійти в реєстр
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Опублікувати образ
+        run: docker push "$IMAGE:$VERSION"
+
+  chart:
+    name: Оновлення чарту
+    needs: image   # чарт змінюється, лише якщо образ уже опубліковано
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: I-talisman/calculator-charts
+          ssh-key: ${{ secrets.CHARTS_DEPLOY_KEY }}
+      - name: Записати версію в чарт
+        working-directory: charts/calculator-api
+        run: |
+          sed -i "s/^  tag: .*/  tag: $VERSION/" values.yaml
+          sed -i "s/^version: .*/version: $VERSION/; s/^appVersion: .*/appVersion: $VERSION/" Chart.yaml
+          git diff
+      - name: Опублікувати зміни
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "calculator-api $VERSION"
+          git push
