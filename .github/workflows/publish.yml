@@ -1,0 +1,36 @@
+name: Публікація образу
+
+# Запускається вручну: версію образу вказує той, хто запускає
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Версія образу
+        required: true
+        default: 1.0.0
+
+permissions:
+  contents: read
+  packages: write   # дозволяє GITHUB_TOKEN записувати в GitHub Container Registry
+
+env:
+  IMAGE: ghcr.io/i-talisman/calculator-api
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  publish:
+    name: Збірка і публікація
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Модульні тести
+        run: dotnet test -c Release
+      - name: Зібрати образ
+        run: docker build --build-arg VERSION="$VERSION" -t "$IMAGE:$VERSION" .
+      - name: Увійти в реєстр
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Опублікувати образ
+        run: docker push "$IMAGE:$VERSION"
