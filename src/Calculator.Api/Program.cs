@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Text.Encodings.Web;
 using System.Text.Json.Serialization;
-using System.Text.Unicode;
 using Calculator.Api;
 using Calculator.Contracts;
 using Calculator.Core;
@@ -18,7 +17,7 @@ builder.Services.AddHealthChecks();
 builder.Services.ConfigureHttpJsonOptions(json =>
 {
     json.SerializerOptions.WriteIndented = true;
-    json.SerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
+    json.SerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping; // кирилиця та & без екранування
     json.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
 });
 

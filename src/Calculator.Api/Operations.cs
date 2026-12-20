@@ -18,6 +18,7 @@ public sealed class Operations
             ["multiply"] = calculator.Multiply,
             ["divide"] = calculator.Divide,
             ["power"] = calculator.Power,
+            ["percent"] = (a, b) => calculator.Divide(calculator.Multiply(a, b), 100), // b відсотків від a
         };
 
         _unary = new()

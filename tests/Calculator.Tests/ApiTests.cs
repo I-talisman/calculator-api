@@ -14,6 +14,7 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
     [InlineData("/api/add?a=2&b=3", 5)]
     [InlineData("/api/divide?a=10&b=4", 2.5)]
     [InlineData("/api/power?a=2&b=10", 1024)]
+    [InlineData("/api/percent?a=200&b=15", 30)]
     [InlineData("/api/sqrt?a=16", 4)]
     [InlineData("/api/factorial?a=5", 120)]
     public async Task Operation_ReturnsResult(string url, double expected)
@@ -44,7 +45,8 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
         var json = await _client.GetFromJsonAsync<JsonElement>("/");
 
         Assert.Equal("calculator-api", json.GetProperty("service").GetString());
-        Assert.Contains("divide", json.GetProperty("operations").EnumerateArray().Select(x => x.GetString()));
+        Assert.Contains("percent", json.GetProperty("operations").EnumerateArray().Select(x => x.GetString()));
+        Assert.Contains("a=10&b=4", await _client.GetStringAsync("/"));
     }
 
     [Fact]
