@@ -1,0 +1,27 @@
+# Доступ до веб-інтерфейсу Argo CD: https://argocd.lab.localhost
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argocd-server
+  namespace: argocd
+  annotations:
+    cert-manager.io/cluster-issuer: lab-ca
+    # argocd-server сам працює через HTTPS
+    nginx.ingress.kubernetes.io/backend-protocol: HTTPS
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: argocd.lab.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: argocd-server
+                port:
+                  name: https
+  tls:
+    - hosts:
+        - argocd.lab.localhost
+      secretName: argocd-server-ingress-tls
