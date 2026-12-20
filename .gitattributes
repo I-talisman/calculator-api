@@ -1,0 +1,14 @@
+# Нормалізація закінчень рядків: у репозиторії зберігається LF,
+# у робочій копії — як налаштовано в Git (у Windows зазвичай CRLF).
+* text=auto
+
+*.cs      text diff=csharp
+*.csproj  text
+*.json    text
+*.md      text diff=markdown
+*.sln     text eol=crlf
+
+*.png     binary
+*.jpg     binary
+*.docx    binary
+*.zip     binary
